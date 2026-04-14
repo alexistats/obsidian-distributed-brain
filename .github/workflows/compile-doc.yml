@@ -1,0 +1,47 @@
+name: Compile Markdown to PDF
+
+# Triggers on push to main when a target .md file changes.
+# Edit the paths below to point to whichever document you want compiled.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'path/to/your/document.md'   # ← EDIT: change to your document's path
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install Pandoc and XeLaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended
+
+      - name: Compile to PDF
+        run: |
+          INPUT="path/to/your/document.md"    # ← EDIT: match the path above
+          OUTPUT="${INPUT%.md}.pdf"
+
+          # Without custom template:
+          pandoc "$INPUT" \
+            --pdf-engine=xelatex \
+            -V geometry:margin=1in \
+            -o "$OUTPUT"
+
+          # With a custom LaTeX template (uncomment to use):
+          # pandoc "$INPUT" \
+          #   --pdf-engine=xelatex \
+          #   --template="path/to/template.tex" \
+          #   -o "$OUTPUT"
+
+      - name: Commit compiled PDF back to repo
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: auto-compile document [skip ci]"
+          file_pattern: "**/*.pdf"
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"

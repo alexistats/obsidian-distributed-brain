@@ -1,55 +1,38 @@
 # AI Workflows
 
-Runbook for each agent workflow. Copy-paste the prompts into Cowork, Claude Code, or your AI tool of choice. Each prompt assumes the agent can read files in this vault.
+Copy-paste prompts for each agent workflow. Use with Cowork, Claude Code, or any AI tool that can read files in this vault. Each prompt assumes the agent has read `CLAUDE.md` first.
 
-The most important workflow is **end-of-day inbox triage** — it's what makes the inbox-first capture system actually work. Start here before enabling anything else.
+Start with **end-of-day inbox triage** — it's the foundation everything else builds on.
 
 ---
 
 ## End-of-Day Inbox Triage ⭐ Start here
 
-**When:** Each evening, or whenever the inbox feels full
+**When:** Each evening, or whenever the inbox has accumulated notes
 
 **Prompt:**
-> Read every file in `00_Inbox/`. For each one:
-> - If it's a concept or durable idea → move to `20_Concepts/`, add frontmatter, check if any MOC should link to it
-> - If it belongs to `30_[DOMAIN]/` → move it to the right subfolder
-> - If it's a project note → move to `40_Projects/`
-> - If it contains tasks → extract them with due dates into the relevant note (or create a new one)
-> - If it's low-signal or already processed → move to `90_Archive/`
+> Read `CLAUDE.md` first. Then:
 >
-> Do not delete anything. Report back: what you moved, where it went, and any tasks you extracted. Flag anything ambiguous for me to decide.
-
-**What to expect:** The first few runs will have ambiguous items. Give feedback on how you want them handled — over a week or two the agent learns your preferences.
-
----
-
-## Daily Digest
-
-**When:** Each morning
-
-**Prompt:**
-> 1. Read `10_Log/Daily/` for yesterday's entry if it exists
-> 2. Scan all notes for tasks due today and overdue tasks
-> 3. Note any new files added to `20_Concepts/` or `40_Projects/` yesterday
-> 4. Create `10_Log/Daily/[YYYY-MM-DD].md` using the Daily template with: tasks due today (grouped by area), overdue tasks, new notes from yesterday, and a "focus" suggestion based on what's most pressing
+> 1. Read every file in `00_Inbox/` in full
+> 2. Run `git log --since="24 hours ago" --diff-filter=AM --name-only --format="" | sort -u` to find files changed outside the inbox today. Exclude: `10_Log/`, `90_Archive/`, `assets/`, `70_Resources/`, `.git/`, `CLAUDE.md`. For each remaining file, read only the diff: `git diff HEAD~1 -- "<filepath>"`
+> 3. Route all content using the routing table in `CLAUDE.md` — create or update destination files, add frontmatter, add wikilinks
+> 4. Extract any tasks with due dates into the relevant notes
+> 5. Create `10_Log/Daily/[YYYY-MM-DD].md` using the daily digest format in `CLAUDE.md`
+> 6. Move each processed inbox file to `90_Archive/[YYYY-MM-DD]-inbox-[slug].md`
+> 7. Report: what you moved, where it went, any ambiguous items and how you handled them
 
 ---
 
 ## Weekly Review
 
-**When:** Monday morning (or Sunday evening)
+**When:** End of week (e.g. Sunday evening)
 
 **Prompt:**
-> 1. Read all daily log entries from the past 7 days in `10_Log/Daily/`
-> 2. Scan all notes for open tasks due this week and overdue tasks
-> 3. Note new concepts added to `20_Concepts/` this week
-> 4. Create `10_Log/Weekly/[YYYY-[W]WW].md` using the Weekly template with:
->    - Wins from the week
->    - New notes and concepts added
->    - Open questions worth pursuing
->    - Tasks due this week and overdue tasks
->    - Suggested intentions for next week
+> Read `CLAUDE.md` first. Then:
+>
+> 1. Read all daily digest files from `10_Log/Daily/` for the past 7 days
+> 2. Create `10_Log/Weekly/[YYYY-[W]WW].md` using the weekly format in `CLAUDE.md`
+> 3. Fill in: highlights, concepts developed, [your domain sections], what didn't happen, intentions for next week
 
 ---
 
@@ -58,63 +41,33 @@ The most important workflow is **end-of-day inbox triage** — it's what makes t
 **When:** First day of each month
 
 **Prompt:**
-> 1. Read all weekly log entries from the past month in `10_Log/Weekly/`
-> 2. Read all new notes added to `20_Concepts/` and `40_Projects/` this month
-> 3. Create `10_Log/Monthly/[YYYY-MM].md` with:
->    - Major wins and completed projects
->    - Themes that emerged across the month
->    - What didn't get done and why
->    - One or two intentions for next month
->    - Any MOCs that should be updated based on concepts added this month
+> Read `CLAUDE.md` first. Then:
+>
+> 1. Read all weekly review files from `10_Log/Weekly/` for the past month
+> 2. Create `10_Log/Monthly/[YYYY-MM].md` using the monthly format in `CLAUDE.md` — summarize for the month that just ended
+> 3. Fill in: major wins, themes, [your domain sections], what didn't happen, intentions for next month
 
 ---
 
 ## Yearly Review
 
-**When:** Late December or early January
+**When:** Start of a new year
 
 **Prompt:**
-> 1. Read all monthly log entries from this year in `10_Log/Monthly/`
-> 2. Read `40_Projects/` for completed and in-progress projects
-> 3. Create `10_Log/Yearly/[YYYY].md` with:
->    - Major accomplishments and shipped projects
->    - Skills and concepts developed (from `20_Concepts/` growth)
->    - What you spent time on that wasn't worth it
->    - 3 intentions for the coming year
->    - A "state of the vault" summary: how many concepts, what domains are richest, what's missing
-
----
-
-## Resume Tailoring
-
-**Trigger:** When you add a new job application note
-
-**Prompt:**
-> I'm applying to [Company] for [Role]. The job description is at `[path to JD note]`.
+> Read `CLAUDE.md` first. Then:
 >
-> 1. Read the full JD
-> 2. Read my current resume at `[path to resume.md]`
-> 3. Read all notes in `40_Projects/` for relevant projects and outcomes
-> 4. Read my STAR stories at `[path to stories file]`
-> 5. Produce a tailored resume at `[path]/resume-[company].md` — emphasize skills matching the JD, quantify impact where possible, keep to one page
+> 1. Read all monthly review files from `10_Log/Monthly/` for the past year
+> 2. Create `10_Log/Yearly/[YYYY].md` using the yearly format in `CLAUDE.md` — summarize the year that just ended
+> 3. Write with a reflective tone — this is a document worth re-reading years from now
 
 ---
 
-## Blog Post Draft
+## Content Draft
 
-**When:** Bi-weekly or monthly
-
-**Prompt:**
-> Review my `20_Concepts/` notes and `10_Log/Weekly/` summaries from the past 4 weeks. Identify the insight or concept that is most developed and would resonate with [your audience description]. Draft a [length]-word blog post in [your tone]. Save it as `40_Projects/Blog Drafts/[YYYY-MM-DD]-[slug].md` with frontmatter `status: draft`.
-
----
-
-## LinkedIn Post
-
-**When:** Monthly
+**When:** On demand
 
 **Prompt:**
-> Review my `10_Log/Weekly/` notes and `40_Projects/` for wins, shipped work, or interesting learnings from the past month. Draft a 150–200 word LinkedIn post that highlights one concrete achievement or insight. [Your tone]. Save as `40_Projects/Blog Drafts/linkedin-[YYYY-MM-DD].md`.
+> Read `CLAUDE.md` for my writing voice and audience. Review my `20_Concepts/` notes and recent `10_Log/Weekly/` summaries. Identify the most developed insight from the past [N weeks]. Draft a [length]-word [blog post / LinkedIn post / newsletter section] in my voice. Save to `40_Projects/Drafts/[YYYY-MM-DD]-[slug].md` with frontmatter `status: draft`.
 
 ---
 
@@ -123,20 +76,19 @@ The most important workflow is **end-of-day inbox triage** — it's what makes t
 **When:** Quarterly
 
 **Prompt:**
-> Health-check this vault:
+> Read `CLAUDE.md` first. Then health-check this vault:
+>
 > 1. Find notes in `20_Concepts/` with no inbound wikilinks (orphans)
-> 2. Find concepts mentioned frequently across notes but lacking their own page
+> 2. Find concepts mentioned frequently in notes but lacking their own page
 > 3. Find MOCs in `_MOCs/` missing links to recently added concept notes
-> 4. Find any notes with `status: draft` older than 60 days
+> 4. Find notes with `status: draft` older than 60 days
 > 5. Suggest 3 questions worth investigating based on gaps you notice
 >
-> Report only — don't make changes.
+> Report only — do not make changes.
 
 ---
 
-## Reading List Prioritization
-
-**Trigger:** On demand, or monthly
+## On-Demand Q&A
 
 **Prompt:**
-> Read my reading list at `[path to reading list]`. Re-prioritize the queue based on: relevance to my current projects in `40_Projects/`, topics I've been exploring in `20_Concepts/`, and any "why" notes I've added. Show the top 5 with brief reasoning for each.
+> Read `CLAUDE.md` and the relevant notes in `20_Concepts/` and `30_Domain/`. Answer: [your question]. Cite the specific notes you used. If the answer would benefit from being saved as a new concept note, ask first.

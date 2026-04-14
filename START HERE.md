@@ -1,59 +1,63 @@
+# START HERE
 
 A Git-backed personal knowledge system where AI handles the maintenance you'd never do yourself.
 
 ---
 
-## Structure
+## Folder map
 
-| Folder          | What it's for                                               |
-| --------------- | ----------------------------------------------------------- |
-| `00_Inbox/`     | **Everything goes here first.** No sorting at capture time. |
-| `10_Log/`       | Agent-generated reviews: daily, weekly, monthly, yearly     |
-| `20_Concepts/`  | Durable knowledge — one concept per note, cross-linked      |
-| `30_[DOMAIN]/`  | Rename to your context (Research, Engineering, School…)     |
-| `40_Projects/`  | One note per project; code lives in external repos          |
-| `50_Resources/` | Templates, AI workflow prompts, setup guides                |
-| `90_Archive/`   | Low-signal notes; never delete, just move here              |
-| `assets/`       | All pasted images and file attachments                      |
+| Folder | What it's for |
+|---|---|
+| `00_Inbox/` | **Everything goes here first.** No sorting at capture time. |
+| `10_Log/` | Agent-generated reviews: daily, weekly, monthly, yearly |
+| `20_Concepts/` | Durable knowledge — one concept per note, cross-linked |
+| `30_Domain/` | **Rename this** to your context (School, Research, Engineering…) |
+| `40_Projects/` | One note per project; code stays in external repos |
+| `70_Resources/` | Templates, AI workflow prompts, setup guides |
+| `90_Archive/` | Low-signal notes; never delete, just move here |
+| `assets/` | All pasted images and attachments |
+
+---
+
+## First thing to do
+
+**Edit `CLAUDE.md`** — fill in every `[EDIT]` marker. That file is what makes the AI agent useful across sessions. Without it, you'll re-explain your setup every time.
+
+In particular:
+1. Rename `30_Domain/` to match your context and update both `CLAUDE.md` and this file
+2. Define your tag taxonomy
+3. Add any domain-specific routing rules to the routing table
 
 ---
 
 ## Capture flow
 
-**Capture → Inbox. Agent → Organizes.**
-
-1. Any note, thought, or task goes to `00_Inbox/` — use Quick Capture template (mobile-friendly)
-2. At end of day, the agent reads the inbox, files everything to the right folder, and extracts tasks
-3. The agent generates a daily digest in `10_Log/Daily/` from what it processed
-4. Weekly / monthly / yearly reviews are also agent-generated from accumulated notes
-
-You never have to decide "where does this go?" at capture time. That's the agent's job.
+1. Dump anything to `00_Inbox/` — tasks, ideas, notes, links, fragments
+2. Each evening, the agent reads the inbox, routes everything, and creates a daily digest
+3. Weekly, monthly, and yearly summaries are generated automatically from the daily digests
+4. Nothing is ever deleted — processed items move to `90_Archive/`
 
 ---
 
-## Core plugins
+## Plugins to install
 
-Install via **Settings → Community Plugins → Browse:**
+Via **Settings → Community Plugins → Browse:**
 
-- **Obsidian Git** — sync to GitHub between devices
-- **Templater** — consistent note creation
-- **Periodic Notes** — scaffolding for daily/weekly/monthly notes
+- **Obsidian Git** — sync across devices
+- **Templater** — note creation from templates
+- **Periodic Notes** — daily/weekly/monthly scaffolding
 - **Dataview** — dynamic queries
 - **Tasks** — cross-note task tracking
-- **Kanban** — visual boards *(optional)*
-- **Zotero Integration** — paper imports *(optional)*
-
----
-
-## AI setup
-
-1. Edit `CLAUDE.md` at the vault root — fill in every `[EDIT]` marker
-2. See `50_Resources/AI Workflows.md` for copy-paste prompts for every workflow
-3. Start with end-of-day inbox triage; add other workflows as you need them
 
 ---
 
 ## Attachments
 
-All pasted images go to `assets/`.
-Set this once: **Settings → Files and links → Default location for new attachment
+Set once: **Settings → Files and links → Default location for new attachments → "In the folder specified below"** → `assets`
+
+---
+
+## Structure changes
+
+Any time you add, rename, or remove a folder: **update `CLAUDE.md` and `README.md`**.
+Both contain the folder map that agents and humans use to navigate.

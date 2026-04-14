@@ -1,9 +1,9 @@
-# CLAUDE.md — Obsidian Vault Schema
+# CLAUDE.md — Vault Schema
 
 This is the configuration contract between you and any AI agent working in this vault.
-Edit every `[EDIT]` marker to reflect your actual setup.
+Read it at the start of every session before taking any action.
 
-> ⚠️ **Structural changes rule:** Any time you add, rename, or remove a folder, update the folder table below AND the folder tree in `README.md`. Out-of-date maps cause the agent to file things in the wrong place or miss content. This applies to you and to the agent — if the agent proposes a structural change, it must update both files as part of the same operation.
+> ⚠️ **Structural changes rule:** Any time you add, rename, or remove a folder — update the folder table below AND the folder tree in `README.md`. Stale maps cause the agent to file things in the wrong place. This rule applies to the agent too: any structural change must update both files in the same operation.
 
 ---
 
@@ -18,11 +18,11 @@ Edit every `[EDIT]` marker to reflect your actual setup.
 | `10_Log/Yearly/` | Agent-generated yearly reviews, `YYYY.md` |
 | `20_Concepts/` | One durable concept per note; cross-linked |
 | `20_Concepts/_MOCs/` | Maps of Content — topic index notes |
-| `30_[DOMAIN]/` | [EDIT: rename and describe — e.g. `30_Research/`, `30_Engineering/`] |
+| `30_Domain/` | [EDIT: rename and describe your domain — see README for examples] |
 | `40_Projects/` | One note per project; code lives in external repos |
-| `50_Resources/` | Templates, guides, AI workflow prompts |
-| `50_Resources/_Templates/` | Templater templates — read only |
-| `90_Archive/` | Low-signal notes — do not modify; never delete |
+| `70_Resources/` | Templates, guides, AI workflow prompts |
+| `70_Resources/_Templates/` | Templater templates — read only |
+| `90_Archive/` | Low-signal notes — never modify or delete; move here instead |
 | `assets/` | All image and file attachments |
 
 ---
@@ -31,15 +31,39 @@ Edit every `[EDIT]` marker to reflect your actual setup.
 
 **Capture:** Everything goes to `00_Inbox/` first. No categorization at capture time.
 
-**End-of-day triage (agent):** Reads every file in `00_Inbox/` and:
-- Moves concepts → `20_Concepts/` and links to relevant MOCs
-- Moves domain notes → `30_[DOMAIN]/`
-- Moves project notes → `40_Projects/`
-- Extracts tasks with due dates into the relevant note
-- Moves low-signal items → `90_Archive/`
+**End-of-day triage (agent):** Reads every file in `00_Inbox/` in full, plus reads the git diff of any files changed outside the inbox in the past 24 hours:
+
+```bash
+git log --since="24 hours ago" --diff-filter=AM --name-only --format="" | sort -u
+```
+
+Exclude from diff processing: `10_Log/`, `90_Archive/`, `assets/`, `70_Resources/`, `.git/`, `CLAUDE.md`
+
+For each changed file outside the inbox, read only the delta — not the full file:
+```bash
+git diff HEAD~1 -- "<filepath>"
+```
+
+After processing, the agent:
+- Routes content to the right folders (see routing table below)
+- Extracts tasks with due dates
+- Moves processed inbox files to `90_Archive/YYYY-MM-DD-inbox-[slug].md`
+- Creates the daily digest in `10_Log/Daily/`
 - Reports what was moved and why; never deletes anything
 
-**Log entries (agent):** `10_Log/` is for agent-generated reviews, not intake. The agent synthesizes from inbox and concepts into structured entries at daily, weekly, monthly, and yearly cadences.
+---
+
+## Agent routing logic
+
+| Content type | Routes to | Also update |
+|---|---|---|
+| Durable concept or learning | `20_Concepts/[Topic].md` — create if needed | Relevant MOC in `_MOCs/` |
+| Domain-specific note | `30_Domain/` subfolder | `20_Concepts/` if concept is durable |
+| Project idea or decision | `40_Projects/[Name].md` — create if needed | — |
+| Task / TODO | `[EDIT: path to your todo file]` | With due date if mentioned |
+| Low-signal / already processed | `90_Archive/YYYY-MM-DD-[slug].md` | — |
+
+[EDIT: Add rows for any content types specific to your domain — e.g. recipes, papers, client notes, job applications.]
 
 ---
 
@@ -49,7 +73,7 @@ Edit every `[EDIT]` marker to reflect your actual setup.
 Every note should include:
 ```yaml
 ---
-type: concept | project | daily | weekly | monthly | yearly | resource | recipe
+type: concept | project | daily | weekly | monthly | yearly | resource
 status: draft | active | done | archived
 tags: [area/X, type/Y]
 created: YYYY-MM-DD
@@ -64,66 +88,119 @@ created: YYYY-MM-DD
 ```
 
 ### Tag taxonomy
+Keep tags small and stable. Suggested starting set — expand as needed:
 - `#type/concept` `#type/project` `#type/resource`
 - `#status/todo` `#status/draft` `#status/done`
-- `#area/personal` `#area/work` `#area/[EDIT]`
-- `#priority/high` `#priority/low`
+- `#area/[EDIT]` — define your own area tags
 
 ### Links
-- Use `[[wikilinks]]` for internal links, never markdown links
+- Use `[[wikilinks]]` for all internal links
 - Add "See also" sections in concept notes
 - MOCs in `_MOCs/` should link to every note in their topic area
 
 ### File naming
 - Daily: `YYYY-MM-DD.md` · Weekly: `YYYY-[W]WW.md` · Monthly: `YYYY-MM.md`
-- Concepts: plain Title Case
-- Projects: plain descriptive title
+- Concepts and projects: plain descriptive Title Case
 
 ---
 
-## Resume and career context
+## Periodic log formats
 
-[EDIT: Fill this in — it's the most important section for resume tailoring.]
+### Daily digest
+```markdown
+---
+type: daily
+date: YYYY-MM-DD
+sources_processed: N
+---
+# Daily Digest — YYYY-MM-DD
 
-- **Current role:** [title, company, domain]
-- **Years of experience:** [X years in Y domain]
-- **Primary skills:** [languages, tools, frameworks]
-- **Resume location:** [path to resume.md]
-- **Projects to draw from:** `40_Projects/` — each note has goals, scope, outcomes
-- **STAR stories:** [path to stories file]
-- **Target roles:** [describe what you're targeting]
+## What happened today
+[2–4 sentence narrative summary]
 
-When tailoring a resume:
-1. Read the full job description note
-2. Read the current resume
-3. Read relevant project notes in `40_Projects/`
-4. Read STAR stories for impact metrics
-5. Produce a tailored version — quantify impact, emphasize relevant skills, one page
+## Concepts updated or created
+- [[Concept]] — one line on what changed
+
+## [EDIT: add domain-specific sections here, e.g. Work, School, Research]
+
+## Tasks added
+- [ ] task 📅 YYYY-MM-DD
+
+## Inbox cleared
+N items processed, archived to 90_Archive/.
+```
+
+### Weekly review
+```markdown
+---
+type: weekly
+week: YYYY-[W]WW
+dates: YYYY-MM-DD to YYYY-MM-DD
+---
+# Week in Review — YYYY-[W]WW
+
+## Highlights
+## Concepts developed
+## [EDIT: domain sections]
+## What didn't happen (and why)
+## Intentions for next week
+- [ ] priority 1
+- [ ] priority 2
+- [ ] priority 3
+```
+
+### Monthly review
+```markdown
+---
+type: monthly
+month: YYYY-MM
+---
+# Month in Review — YYYY-MM
+
+## Major wins
+## Themes
+## [EDIT: domain sections]
+## What didn't happen (and why)
+## Intentions for next month
+```
+
+### Yearly review
+```markdown
+---
+type: yearly
+year: YYYY
+---
+# Year in Review — YYYY
+
+## Major accomplishments
+## Skills and knowledge gained
+## What didn't work
+## Three intentions for next year
+## State of the vault
+```
 
 ---
 
 ## Content voice
 
-[EDIT: Describe your writing voice and audience.]
+[EDIT: Describe your writing voice and intended audience for any generated content.]
 
-- **Audience:** [e.g. technical practitioners, general readers]
-- **Tone:** [e.g. practical and direct, with concrete examples]
-- **Typical length:** [e.g. 600–900 words blog / 150–200 words LinkedIn]
-- **Draft location:** `40_Projects/Blog Drafts/`
+- **Audience:** [e.g. technical practitioners, general readers, team members]
+- **Tone:** [e.g. practical and direct, conversational, formal]
+- **Draft location:** `40_Projects/Drafts/`
 
 ---
 
 ## Agent rules
 
-- **Never modify** `90_Archive/` or `50_Resources/_Templates/` — propose changes instead
+- **Never modify** `90_Archive/` or `70_Resources/_Templates/` — propose changes instead
+- **Never delete** — move to `90_Archive/` instead
 - **Always add frontmatter** when creating new notes
 - **Maintain wikilinks** — when adding a concept, check if existing MOCs should link to it
-- **Prefer editing existing pages** over creating new ones for minor updates
-- **Never delete** — move to `90_Archive/` instead
-- **Structural changes:** if you add, rename, or remove a folder, update the folder table above and the tree in `README.md` in the same operation
+- **Structural changes:** update the folder table above and the tree in `README.md` in the same operation
 
 ---
 
-## Domain-specific notes
+## Domain-specific context
 
-[EDIT: Describe what lives in your `30_[DOMAIN]/` folder and any special conventions for it.]
+[EDIT: Describe what lives in `30_Domain/`, any special routing rules, and any key context the agent needs to do useful work — e.g. your current focus areas, key projects, output formats, or people involved.]
