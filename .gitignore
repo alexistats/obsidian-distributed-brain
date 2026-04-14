@@ -1,0 +1,24 @@
+# Obsidian workspace files
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# Obsidian cache
+.obsidian/cache
+
+# Keep plugin config but ignore workspace state
+# If you want to share plugin settings between devices, remove these:
+# .obsidian/plugins/
+# .obsidian/themes/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp files
+*.tmp
+*.bak
+
+# Large binary exports (keep source, not compiled output if preferred)
+# Uncomment to exclude compiled PDFs from git:
+# 60_Career/Resume/*.pdf
