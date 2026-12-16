@@ -8,18 +8,20 @@ Start with **end-of-day inbox triage** — it's the foundation everything else b
 
 ## End-of-Day Inbox Triage ⭐ Start here
 
-**When:** Each evening, or whenever the inbox has accumulated notes
+**When:** Each evening, or whenever the inbox has accumulated notes. Best run as a scheduled task.
 
 **Prompt:**
-> Read `CLAUDE.md` first. Then:
+> Read `CLAUDE.md` first, then run the **Daily agent — full workflow** exactly as written there, steps 1–10. In short:
 >
-> 1. Read every file in `00_Inbox/` in full
-> 2. Run `git log --since="24 hours ago" --diff-filter=AM --name-only --format="" | sort -u` to find files changed outside the inbox today. Exclude: `10_Log/`, `90_Archive/`, `assets/`, `70_Resources/`, `.git/`, `CLAUDE.md`. For each remaining file, read only the diff: `git diff HEAD~1 -- "<filepath>"`
-> 3. Route all content using the routing table in `CLAUDE.md` — create or update destination files, add frontmatter, add wikilinks
-> 4. Extract any tasks with due dates into the relevant notes
-> 5. Create `10_Log/Daily/[YYYY-MM-DD].md` using the daily digest format in `CLAUDE.md`
-> 6. Move each processed inbox file to `90_Archive/[YYYY-MM-DD]-inbox-[slug].md`
-> 7. Report: what you moved, where it went, any ambiguous items and how you handled them
+> 1. Check for missed runs (newest daily digest older than yesterday)
+> 2. Read every non-empty file in `00_Inbox/`; skip empty ones
+> 3. Find files changed outside the inbox since the last run with the `BASE` commands in `CLAUDE.md`, and read only their diffs from `BASE`
+> 4. Route everything with the routing table; send anything ambiguous to `100_Unrouted/` with a note
+> 5. Update task lists (append and reorder only) and write `10_Log/Daily/[YYYY-MM-DD].md`
+> 6. Archive the inbox with `70_Resources/scripts/archive_inbox.py` — never by hand, never with stub text
+> 7. Commit only the files you touched, under the agent author
+> 8. Backfill any missing weekly / monthly reviews
+> 9. Report: what you routed and where, ambiguous items, backfills, script warnings
 
 ---
 
@@ -28,11 +30,7 @@ Start with **end-of-day inbox triage** — it's the foundation everything else b
 **When:** End of week (e.g. Sunday evening)
 
 **Prompt:**
-> Read `CLAUDE.md` first. Then:
->
-> 1. Read all daily digest files from `10_Log/Daily/` for the past 7 days
-> 2. Create `10_Log/Weekly/[YYYY-[W]WW].md` using the weekly format in `CLAUDE.md`
-> 3. Fill in: highlights, concepts developed, [your domain sections], what didn't happen, intentions for next week
+> Read `CLAUDE.md` first, then run the **Weekly agent — full workflow**: read the past week's daily digests, write `10_Log/Weekly/[YYYY-[W]WW].md` in the weekly format, create an email draft if *Delivery* is configured, and commit the review.
 
 ---
 
@@ -41,11 +39,7 @@ Start with **end-of-day inbox triage** — it's the foundation everything else b
 **When:** First day of each month
 
 **Prompt:**
-> Read `CLAUDE.md` first. Then:
->
-> 1. Read all weekly review files from `10_Log/Weekly/` for the past month
-> 2. Create `10_Log/Monthly/[YYYY-MM].md` using the monthly format in `CLAUDE.md` — summarize for the month that just ended
-> 3. Fill in: major wins, themes, [your domain sections], what didn't happen, intentions for next month
+> Read `CLAUDE.md` first, then run the **Monthly agent — full workflow** for the month that just ended: read its weekly reviews (daily digests for any week without one), write `10_Log/Monthly/[YYYY-MM].md`, create an email draft if *Delivery* is configured, and commit the review.
 
 ---
 
@@ -54,11 +48,16 @@ Start with **end-of-day inbox triage** — it's the foundation everything else b
 **When:** Start of a new year
 
 **Prompt:**
-> Read `CLAUDE.md` first. Then:
->
-> 1. Read all monthly review files from `10_Log/Monthly/` for the past year
-> 2. Create `10_Log/Yearly/[YYYY].md` using the yearly format in `CLAUDE.md` — summarize the year that just ended
-> 3. Write with a reflective tone — this is a document worth re-reading years from now
+> Read `CLAUDE.md` first, then run the **Yearly agent — full workflow** for the year that just ended. Write with a reflective tone — this is a document worth re-reading years from now.
+
+---
+
+## Unrouted Review
+
+**When:** Weekly, by you (or with the agent's help)
+
+**Prompt:**
+> Read `CLAUDE.md` and every note in `100_Unrouted/`. For each, propose where it belongs and whether a new row in the routing table (or a new capture prefix) would let the agent route that kind of content on its own next time. Don't move anything until I confirm.
 
 ---
 

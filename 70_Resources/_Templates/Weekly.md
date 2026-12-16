@@ -11,11 +11,11 @@ date: <% tp.date.now("YYYY-[W]WW") %>
 LIST file.link WHERE file.cday >= date(today) - dur(7 days) SORT file.cday desc
 ```
 
-## Papers read
+## References read
 ```dataview
-TABLE year, authors
-FROM "30_Research/Papers"
-WHERE status = "digested" AND file.mtime >= date(today) - dur(7 days)
+TABLE author, year
+FROM #type/reference
+WHERE file.mtime >= date(today) - dur(7 days)
 SORT file.mtime desc
 ```
 

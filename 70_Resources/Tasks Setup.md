@@ -21,15 +21,16 @@ Mark done by checking the box — Tasks records the completion date automaticall
 Use a small, stable set: `#area/personal` `#area/work` `#area/project` `#area/career` `#area/research`
 
 ## Task Dashboard
-`Task Dashboard.md` has prebuilt queries for: Today, This Week, Overdue, by Area, Habits.
+`Task Dashboard.md` (vault root) has prebuilt queries for: Today, Next 7 Days, Overdue, Projects, by Area, Habits.
 
 Open it from Favorites (right-click the file → Add to Favorites).
 
 ## Dataview alternative (no plugin)
 ```dataview
-TASK FROM "50_Projects" WHERE !completed
+TASK FROM "40_Projects" WHERE !completed
 ```
 
 ## Tips
-- Keep tasks in context (the relevant project or daily note) — the backlink in query results jumps to the right place
-- Don't centralise all tasks in one file; let queries aggregate them
+- Give each area's tasks **one home** — the file named in `CLAUDE.md` → *Agent-maintained task lists*, grouped under `## [Project]` headings. The agent files new tasks there; if the same task also lived in a project note, the two copies would drift apart
+- Let queries aggregate across areas — the backlink in query results jumps to the right file
+- The agent only appends and reorders tasks; checking them off and rewording them is up to you
