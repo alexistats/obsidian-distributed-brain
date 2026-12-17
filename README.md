@@ -79,6 +79,8 @@ Open `CLAUDE.md` at the vault root and fill in every `[EDIT]` marker:
 - Define your tag taxonomy
 - Add domain-specific routing rules
 - Describe your writing voice (for content generation)
+- Point the task-list rules at your task file(s)
+- Set an email address under *Delivery* for review drafts, or delete that section
 
 This is the single most important step — it makes every AI session coherent without needing to re-explain your setup.
 
@@ -90,6 +92,7 @@ This is the single most important step — it makes every AI session coherent wi
 vault/
 ├── CLAUDE.md                  ← AI schema: conventions, routing rules, log formats
 ├── START HERE.md              ← Human orientation
+├── Task Dashboard.md          ← Tasks plugin queries (today, this week, overdue…)
 │
 ├── 00_Inbox/                  ← Everything goes here first
 ├── 10_Log/
@@ -102,8 +105,10 @@ vault/
 ├── 30_Domain/                 ← Rename to your context (see below)
 ├── 40_Projects/               ← One note per project; code stays in external repos
 ├── 70_Resources/
-│   └── _Templates/            ← Templater templates
+│   ├── _Templates/            ← Templater templates
+│   └── scripts/               ← Agent helper scripts (archive_inbox.py)
 ├── 90_Archive/                ← Processed inbox items; never delete, only move here
+├── 100_Unrouted/              ← Notes the agent couldn't place; you review weekly
 └── assets/                    ← All attachments (images, PDFs)
 ```
 
@@ -132,19 +137,23 @@ Each evening, the daily agent reads the inbox and automatically:
 - Routes concepts to `20_Concepts/`
 - Routes domain notes to `30_Domain/`
 - Routes project notes to `40_Projects/`
-- Extracts tasks with due dates
+- Extracts tasks with due dates (it only appends and reorders — never removes or rewords)
+- Files anything ambiguous in `100_Unrouted/` with a note, instead of guessing
 - Generates a daily digest in `10_Log/Daily/`
-- Archives processed files — nothing is deleted
+- Archives processed inbox files with `70_Resources/scripts/archive_inbox.py` — nothing is deleted
+- Commits its own changes under a separate author, so they're easy to tell apart from yours
 
-The agent also catches notes taken directly in other folders (e.g. a lecture note you wrote on the go) via git diff, so you never have to copy things to the inbox retroactively.
+The agent also catches notes taken directly in other folders (e.g. a lecture note you wrote on the go) via git diff, so you never have to copy things to the inbox retroactively. It diffs from its last successful run, so a night the computer was off is picked up the next evening, and missing weekly or monthly reviews are backfilled.
+
+Notes you write by hand can be marked `protected: true`; the agent will only append related links to them.
 
 ---
 
 ## Keeping Structure in Sync
 
-> **Any time you add, rename, or remove a folder: update `CLAUDE.md` and this `README.md`.**
+> **Any time you add, rename, or remove a folder: update `CLAUDE.md`, this `README.md` and `START HERE.md`.**
 
-Both contain the folder map that AI agents and humans use to navigate. Stale maps cause misfiled notes. The agent is instructed to do the same if it proposes a structural change.
+All three contain the folder map that AI agents and humans use to navigate. Stale maps cause misfiled notes. The agent is instructed to do the same if it proposes a structural change.
 
 ---
 
@@ -171,8 +180,11 @@ All prompts live in `70_Resources/AI Workflows.md`. Summary:
 | **Weekly review** | Sunday evening | Synthesizes 7 daily digests → weekly note |
 | **Monthly review** | 1st of month | Synthesizes weekly notes → monthly note |
 | **Yearly review** | January 1st | Synthesizes monthly notes → yearly note |
+| **Unrouted review** | Weekly | Proposes destinations and new routing rules for `100_Unrouted/` |
 | **Content draft** | On demand | Generates blog post or short-form content from concept notes |
 | **Wiki lint** | Quarterly | Finds orphans, gaps, stale pages |
+
+Run the end-of-day triage as a scheduled task in your agent of choice. If it runs in a sandbox that sees the vault through a shared mount (e.g. Claude desktop / Cowork on Windows), read the *Troubleshooting* section at the end of `CLAUDE.md` first — that setup can return stale file contents.
 
 ---
 
