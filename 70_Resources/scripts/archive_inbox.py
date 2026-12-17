@@ -4,6 +4,7 @@ archive_inbox.py — Safe inbox archiver for the Obsidian distributed brain.
 
 Usage:
     python3 70_Resources/scripts/archive_inbox.py 00_Inbox/*.md [--date YYYY-MM-DD] [--source fs|git]
+                                                   [--archive-dir 90_Archive]
 
 For each inbox file:
     1. Reads its content (see --source below).
@@ -109,7 +110,8 @@ def read_content(source: Path, vault_root: Path, mode: str) -> bytes:
     return git_content
 
 
-def archive_file(source: Path, run_date: str, mode: str) -> Path | None:
+def archive_file(source: Path, run_date: str, mode: str,
+                 archive_name: str = "90_Archive") -> Path | None:
     """Archive one inbox file. Returns the archive path, or None if skipped."""
     vault_root = vault_root_for(source)
     content = read_content(source, vault_root, mode)
@@ -117,7 +119,7 @@ def archive_file(source: Path, run_date: str, mode: str) -> Path | None:
     if not content.strip():
         return None
 
-    archive_dir = vault_root / "90_Archive"
+    archive_dir = vault_root / archive_name
     archive_dir.mkdir(parents=True, exist_ok=True)
 
     slug = slugify(source.stem)
@@ -158,6 +160,11 @@ def main() -> int:
         default="fs",
         help="Where to read content from (default: fs). See the module docstring.",
     )
+    parser.add_argument(
+        "--archive-dir",
+        default="90_Archive",
+        help="Archive folder, relative to the vault root (default: 90_Archive)",
+    )
     args = parser.parse_args()
 
     failures = 0
@@ -168,7 +175,7 @@ def main() -> int:
             print(f"Not a file, skipped: {name}", file=sys.stderr)
             continue
         try:
-            dest = archive_file(source, args.date, args.source)
+            dest = archive_file(source, args.date, args.source, args.archive_dir)
         except Exception as exc:  # report and keep going with the other files
             print(f"ERROR: {source.name}: {exc}", file=sys.stderr)
             failures += 1
@@ -176,7 +183,7 @@ def main() -> int:
         if dest is None:
             print(f"Skipped (empty): {source.name}")
         else:
-            print(f"Archived: {source.name} -> 90_Archive/{dest.name} "
+            print(f"Archived: {source.name} -> {args.archive_dir}/{dest.name} "
                   f"({dest.stat().st_size} bytes)")
 
     return 1 if failures else 0
